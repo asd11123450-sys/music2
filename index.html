@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Shadow Music</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+body{margin:0;background:radial-gradient(circle at top right,#241247,#080b14 60%);color:#f4f7ff;font-family:sans-serif;padding:12px 12px 90px}
+h1{font-size:18px;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+.box{display:flex;gap:8px;margin-bottom:12px}
+input{flex:1;padding:11px;border-radius:12px;border:1px solid #2b3554;background:#141b2e;color:#fff;font-size:15px;outline:none}
+button{padding:10px 14px;border:0;border-radius:12px;background:linear-gradient(135deg,#8b5cf6,#06b6d4);color:#fff;font-weight:700}
+.t{display:flex;align-items:center;gap:10px;padding:10px;margin-bottom:8px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08)}
+.t img{width:48px;height:48px;border-radius:10px;object-fit:cover;background:#1c2338}
+.t .m{flex:1;min-width:0}
+.t .ti{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t .ar{font-size:12px;color:#8e98b3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t button{padding:8px 10px;font-size:16px;background:rgba(255,255,255,.1)}
+#st{font-size:12px;color:#8e98b3;margin-bottom:10px}
+#pl{position:fixed;left:0;right:0;bottom:0;background:#0b0e17;border-top:1px solid #222b44;padding:8px 12px 12px}
+audio{width:100%}
+</style>
+</head>
+<body>
+<h1>🎧 Shadow Music</h1>
+<div class="box">
+  <input id="q" placeholder="Песня или исполнитель...">
+  <button onclick="go()">Найти</button>
+</div>
+<div id="st">Загрузка...</div>
+<div id="ls"></div>
+<div id="pl"><audio id="au" controls></audio></div>
+<script>
+const N=["https://discoveryprovider.audius.co","https://discoveryprovider2.audius.co","https://discoveryprovider3.audius.co"];
+function esc(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function fmt(s){s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+":"+(s%60<10?"0":"")+(s%60)}
+async function aud(q){
+  const tail=q?"/v1/tracks/search?query="+encodeURIComponent(q)+"&app_name=ShadowMusicAi&limit=20":"/v1/tracks/trending?app_name=ShadowMusicAi&limit=20";
+  for(const n of N){
+    try{
+      const r=await fetch(n+tail);if(!r.ok)continue;
+      const j=await r.json();if(j.data&&j.data.length)return j.data.map(t=>({
+        title:t.title||"Unknown",artist:(t.user&&(t.user.name||t.user.handle))||"Unknown",
+        dur:t.duration||0,full:true,
+        cov:(t.artwork&&(t.artwork["480x480"]||t.artwork["150x150"]))||"",
+        url:n+"/v1/tracks/"+t.id+"/stream?app_name=ShadowMusicAi"
+      }));
+    }catch(e){}
+  }
+  return[];
+}
+function itn(q){
+  return new Promise(res=>{
+    if(!q)return res([]);
+    const cb="c"+Date.now()+Math.floor(Math.random()*9999);
+    const s=document.createElement("script");
+    window[cb]=d=>{res((d.results||[]).map(x=>({title:x.trackName||"Unknown",artist:x.artistName||"Unknown",dur:30,full:false,cov:(x.artworkUrl100||"").replace("100x100bb","300x300bb"),url:x.previewUrl||""})).filter(x=>x.url));s.remove()};
+    s.onerror=()=>{res([]);s.remove()};
+    s.src="https://itunes.apple.com/search?term="+encodeURIComponent(q)+"&media=music&entity=song&limit=10&callback="+cb;
+    document.body.appendChild(s);
+  });
+}
+async function go(){
+  const q=document.getElementById("q").value.trim();
+  document.getElementById("st").textContent="Ищу: "+(q||"тренды")+"...";
+  document.getElementById("ls").innerHTML="";
+  const [a,b]=await Promise.all([aud(q),itn(q)]);
+  const all=[...a,...b].slice(0,30);
+  if(!all.length){document.getElementById("st").textContent="Ничего не найдено";return}
+  document.getElementById("st").textContent="Найдено: "+all.length;
+  window._tr=all;
+  document.getElementById("ls").innerHTML=all.map((t,i)=>
+    `<div class="t">
+      <img src="${esc(t.cov)}" onclick="play(${i})">
+      <div class="m" onclick="play(${i})">
+        <div class="ti">${esc(t.title)}</div>
+        <div class="ar">${esc(t.artist)} · ${fmt(t.dur)} · ${t.full?"Audius":"30с iTunes"}</div>
+      </div>
+      <button onclick="sav(${i})">⬇️</button>
+      <button onclick="snd(${i})">📤</button>
+    </div>`).join("");
+}
+function play(i){
+  const t=window._tr[i];if(!t)return;
+  const au=document.getElementById("au");
+  au.src=t.url;au.play().catch(()=>{});
+  try{Telegram.WebApp.HapticFeedback.impactOccurred("light")}catch(e){}
+}
+function sav(i){
+  const t=window._tr[i];if(!t)return;
+  const a=document.createElement("a");a.href=t.url;a.download=(t.artist+" - "+t.title+".mp3").replace(/[\\/:*?"<>|]/g,"_");a.target="_blank";a.click();
+}
+function snd(i){
+  const t=window._tr[i];if(!t)return;
+  try{Telegram.WebApp.sendData(JSON.stringify({type:"track",title:t.title,artist:t.artist,full:t.full,duration:t.dur,streamUrl:t.url}))}catch(e){}
+}
+try{Telegram.WebApp.ready();Telegram.WebApp.expand()}catch(e){}
+const p=new URLSearchParams(location.search).get("q");
+if(p)document.getElementById("q").value=p;
+go();
+</script>
+</body>
+</html>
