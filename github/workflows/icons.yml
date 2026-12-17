@@ -1,0 +1,25 @@
+name: Generate Icons
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+jobs:
+  make_icons:
+    if: "!contains(github.event.head_commit.message, '[skip ci]')"
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v3
+      - name: Install ImageMagick and convert
+        run: |
+          sudo apt-get update && sudo apt-get install -y imagemagick
+          convert 11596.jpg -resize 192x192! icon-192.png
+          convert 11596.jpg -resize 512x512! icon-512.png
+      - name: Commit and push icons
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add icon-192.png icon-512.png
+          git commit -m "Generate icons [skip ci]" || echo "No changes"
+          git push
