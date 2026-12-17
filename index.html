@@ -72,9 +72,12 @@ html,body{margin:0;padding:0;height:100%;background:var(--bg);color:var(--txt);f
 .ty{background:rgba(244,63,94,.18);color:#fb7185}
 .tp{background:rgba(251,191,36,.16);color:#fbbf24}
 .dots{background:none;border:0;color:var(--mut);font-size:19px;padding:5px}
-.sbox{display:flex;gap:7px;margin-bottom:10px}
+.sbox{display:flex;gap:7px;margin-bottom:8px}
 .sbox input{flex:1;background:var(--card);border:1px solid var(--st);border-radius:13px;padding:11px 12px;color:#fff;font-size:14px;outline:none;min-width:0}
 .sbox button{border:0;border-radius:13px;padding:0 15px;background:linear-gradient(135deg,var(--vio),var(--cya));color:#fff;font-weight:800;font-size:13px}
+.limbar{display:flex;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--st);border-radius:12px;padding:7px 10px;margin-bottom:10px;font-size:11.5px;color:var(--mut)}
+.limbar b{color:#fff}
+.limbtn{border:0;border-radius:9px;padding:5px 9px;background:rgba(251,191,36,.18);color:var(--gold);font-weight:800;font-size:11px;border:1px solid rgba(251,191,36,.35)}
 .bnav{position:fixed;left:12px;right:12px;bottom:calc(74px + var(--safe));max-width:736px;margin:0 auto;background:rgba(8,10,18,.95);border:1px solid var(--st);border-radius:20px;padding:5px;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;z-index:65}
 .bni{border:0;background:transparent;color:var(--mut);border-radius:13px;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:9px;font-weight:800}
 .bni i{font-style:normal;font-size:17px}
@@ -103,6 +106,7 @@ html,body{margin:0;padding:0;height:100%;background:var(--bg);color:var(--txt);f
 .at{background:#229ED9;color:#fff}
 .ad{background:var(--card2);color:#fff;border:1px solid var(--st)}
 .ar{background:rgba(244,63,94,.16);color:#fb7185;border:1px solid rgba(244,63,94,.35)}
+.ag{background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#111}
 .fp{position:fixed;inset:0;max-width:760px;margin:0 auto;z-index:200;background:rgba(3,4,9,.98);display:none;flex-direction:column;padding:14px 18px calc(16px + var(--safe))}
 .fp.show{display:flex}
 .fpbg{position:absolute;inset:-30px;background-size:cover;background-position:center;filter:blur(45px) brightness(.28);z-index:0}
@@ -156,7 +160,7 @@ input[type=range].seek{flex:1;accent-color:var(--cya);height:4px}
     <img class="mcov" id="mCov" src="">
     <div class="mmeta" id="mOpen">
       <div class="mttl" id="mTtl">Выбери трек</div>
-      <div class="mart" id="mArt">Тень Музыка</div>
+      <div class="mart" id="mArt">Тень Музыка · Фон бесплатно</div>
     </div>
     <button class="mbtn" id="mPrev">⏮</button>
     <button class="mbtn" id="mPlay">▶</button>
@@ -228,9 +232,9 @@ input[type=range].seek{flex:1;accent-color:var(--cya);height:4px}
       </div>
       <div id="guestPane">
         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;background:#060811;padding:4px;border-radius:12px;border:1px solid var(--st);margin-bottom:10px">
-          <button class="abtn ad" style="margin:0;padding:7px 2px;font-size:11px" data-at="tg" id="atTg">Telegram</button>
-          <button class="abtn" style="margin:0;padding:7px 2px;font-size:11px;background:transparent;color:var(--mut)" data-at="em" id="atEm">Email</button>
-          <button class="abtn" style="margin:0;padding:7px 2px;font-size:11px;background:transparent;color:var(--mut)" data-at="ph" id="atPh">Телефон</button>
+          <button class="abtn ad" style="margin:0;padding:7px 2px;font-size:11px" id="atTg">Telegram</button>
+          <button class="abtn" style="margin:0;padding:7px 2px;font-size:11px;background:transparent;color:var(--mut)" id="atEm">Email</button>
+          <button class="abtn" style="margin:0;padding:7px 2px;font-size:11px;background:transparent;color:var(--mut)" id="atPh">Телефон</button>
         </div>
         <div id="paneTg">
           <button class="abtn at" id="tgBtn">Войти через Telegram</button>
@@ -249,6 +253,16 @@ input[type=range].seek{flex:1;accent-color:var(--cya);height:4px}
           <button class="abtn av" id="phBtn">Войти / Зарегистрироваться</button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <div class="modal" id="limitModal">
+    <div class="mbox">
+      <h3><span>⏳ Лимит поисков</span><button class="mx" id="limClose">✕</button></h3>
+      <p style="font-size:12.5px;color:var(--mut);margin:0 0 12px">Бесплатно доступно 10 поисков в месяц. Купи +1 доп. поиск за 5 монет или подписку за 50 ⭐ (безлимит на 30 дней).</p>
+      <button class="abtn ag" id="limGen">💎 +1 доп. поиск (5 монет)</button>
+      <button class="abtn av" id="limSub">⭐ Подписка 50 ⭐ (безлимит)</button>
+      <button class="abtn ad" id="limLater">Позже</button>
     </div>
   </div>
 
@@ -286,10 +300,15 @@ input[type=range].seek{flex:1;accent-color:var(--cya);height:4px}
   var qp=new URLSearchParams(location.search);
   var initQ=qp.get("q")||"";
   var isFresh=qp.get("fresh")||qp.get("r");
+  var unlim=qp.get("sub")==="1";
+  var used=parseInt(qp.get("used")||"0",10)||0;
+  var extra=parseInt(qp.get("extra")||"0",10)||0;
 
-  var AUD=["https://discoveryprovider.audius.co","https://discoveryprovider2.audius.co"];
-  var INV=["https://inv.nadeko.net","https://invidious.nerdvpn.de","https://yewtu.be"];
-  var PROXY="https://api.allorigins.win/raw?url=";
+  var AUD=["https://discoveryprovider.audius.co","https://discoveryprovider2.audius.co","https://discoveryprovider3.audius.co"];
+  var INV=["https://inv.nadeko.net","https://invidious.nerdvpn.de","https://yewtu.be","https://iv.melmac.space","https://invidious.f5.si"];
+  var PIPED=["https://pipedapi.kavin.rocks","https://pipedapi.adminforge.de","https://api.piped.private.coffee","https://pipedapi.reallyaweso.me","https://pipedapi.drgns.space"];
+  var PROX=["https://api.allorigins.win/raw?url=","https://api.codetabs.com/v1/proxy?quest=","https://corsproxy.io/?"];
+  var COBALT=["https://api.cobalt.tools/","https://cobalt-api.kwiatekmiki.com/","https://co.eepy.today/"];
 
   function genCov(s){
     s=String(s||"M");var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;
@@ -333,9 +352,8 @@ input[type=range].seek{flex:1;accent-color:var(--cya);height:4px}
   function saveMix(){lsSet(dk("mix_t"),mixTitle);lsSet(dk("mix_c"),mixCover);}
 
   function applyAcc(){
-    if(session&&accounts[session]){
-      accountKey=accounts[session].key;currentUser=accounts[session];
-    }else{accountKey="guest";currentUser=null;}
+    if(session&&accounts[session]){accountKey=accounts[session].key;currentUser=accounts[session];}
+    else{accountKey="guest";currentUser=null;}
     loadData();updAccUI();updUI();render();
   }
   function updAccUI(){
@@ -352,8 +370,7 @@ input[type=range].seek{flex:1;accent-color:var(--cya);height:4px}
       else $("mAva").textContent=nm.charAt(0).toUpperCase();
     }else{
       dot.classList.remove("on");ava.textContent="👤";sub.textContent="ГОСТЬ · ВОЙТИ";
-      $("mName").textContent="Гость";$("mSub").textContent="Нажми, чтобы войти";
-      $("mAva").textContent="Г";
+      $("mName").textContent="Гость";$("mSub").textContent="Нажми, чтобы войти";$("mAva").textContent="Г";
     }
   }
 
@@ -373,16 +390,10 @@ input[type=range].seek{flex:1;accent-color:var(--cya);height:4px}
     login=String(login||"").trim().toLowerCase();
     if(!login)return toast("Укажи данные");
     var key=type+"_"+login, acc=accounts[key];
-    if(!acc){
-      acc={key:key,type:type,login:login,name:name||login,pass:pass?String(pass):"",photo:photo||""};
-      accounts[key]=acc;
-    }else{
-      if(type!=="tg"&&acc.pass&&acc.pass!==String(pass||"")){toast("Неверный пароль");return}
-      if(name)acc.name=name;if(photo)acc.photo=photo;
-    }
+    if(!acc){acc={key:key,type:type,login:login,name:name||login,pass:pass?String(pass):"",photo:photo||""};accounts[key]=acc;}
+    else{if(type!=="tg"&&acc.pass&&acc.pass!==String(pass||"")){toast("Неверный пароль");return}if(name)acc.name=name;if(photo)acc.photo=photo;}
     lsSet("sh_accounts",accounts);session=key;lsSet("sh_session",session);
-    applyAcc();$("authModal").classList.remove("show");
-    toast("Вы вошли как "+acc.name);
+    applyAcc();$("authModal").classList.remove("show");toast("Вы вошли как "+acc.name);
     sendBot({type:"account_login",login_type:type,login:login,account:key,name:acc.name});
   }
 
@@ -404,9 +415,7 @@ input[type=range].seek{flex:1;accent-color:var(--cya);height:4px}
   $("atPh").onclick=function(){setTab("ph")};
 
   $("tgBtn").onclick=function(){
-    try{
-      var u=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user;
-      if(!u){toast("Открой через Telegram-бота");return;}
+    try{var u=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user;if(!u){toast("Открой через Telegram-бота");return}
       login("tg",String(u.id),u.first_name||u.username||("User "+u.id),"",u.photo_url||"");
     }catch(e){toast("Ошибка Telegram")}
   };
@@ -429,11 +438,8 @@ input[type=range].seek{flex:1;accent-color:var(--cya);height:4px}
   };
   $("pExport").onclick=function(){
     var pack={account:currentUser||{name:"Гость"},mixTitle:mixTitle,mixCover:mixCover,plTitle:plTitle,plCover:plCover,playlist:playlist,favs:favs,hist:hist};
-    try{
-      var a=document.createElement("a");
-      a.href=URL.createObjectURL(new Blob([JSON.stringify(pack,null,2)],{type:"application/json"}));
-      a.download="shadow_music_backup.json";a.click();toast("Экспорт сохранён");
-    }catch(e){toast("Ошибка экспорта")}
+    try{var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(pack,null,2)],{type:"application/json"}));a.download="shadow_music_backup.json";a.click();toast("Экспорт сохранён")}
+    catch(e){toast("Ошибка экспорта")}
   };
 
   var covTarget="mix";
@@ -463,12 +469,162 @@ input[type=range].seek{flex:1;accent-color:var(--cya);height:4px}
   async function fj(u,ms){var c=new AbortController(),t=setTimeout(function(){c.abort()},ms||7500);try{var r=await fetch(u,{signal:c.signal});clearTimeout(t);if(!r.ok)throw 0;return await r.json()}catch(e){clearTimeout(t);throw e}}
   async function ft(u,ms){var c=new AbortController(),t=setTimeout(function(){c.abort()},ms||7500);try{var r=await fetch(u,{signal:c.signal});clearTimeout(t);if(!r.ok)throw 0;return await r.text()}catch(e){clearTimeout(t);throw e}}
 
+  // === ЛИМИТЫ И ДОП. ПОИСКИ ===
+  function limText(){
+    var rem=unlim?"∞":Math.max(0,10-used);
+    return "Осталось: <b>"+rem+"</b> · Доп: <b>"+extra+"</b>";
+  }
+  function updLimUI(){
+    var el=$("limTxt");
+    if(el)el.innerHTML=limText();
+  }
+  function consumeSearch(){
+    if(unlim)return true;
+    if(used<10){used++;sendBot({type:"use_search",used:used,extra:extra});updLimUI();return true}
+    if(extra>0){extra--;sendBot({type:"use_search",used:used,extra:extra});updLimUI();return true}
+    $("limitModal").classList.add("show");
+    return false;
+  }
+  $("limClose").onclick=function(){$("limitModal").classList.remove("show")};
+  $("limLater").onclick=function(){$("limitModal").classList.remove("show")};
+  $("limGen").onclick=function(){$("limitModal").classList.remove("show");sendBot({type:"buy_gen"})};
+  $("limSub").onclick=function(){$("limitModal").classList.remove("show");sendBot({type:"buy_sub"})};
+
+  // === ИСТОЧНИКИ ПОЛНЫХ ТРЕКОВ ===
   function mapAud(t,node){var a=t.artwork||{};return{id:"a:"+t.id,full:true,src:"Audius",aid:t.id,vid:"",invs:[],title:t.title||"Unknown",artist:(t.user&&(t.user.name||t.user.handle))||"Unknown",dur:Number(t.duration)||0,cov:a["480x480"]||a["150x150"]||genCov(t.title),url:node+"/v1/tracks/"+t.id+"/stream?app_name=ShadowMusicAi"}}
   async function sAudius(q){
     var tail=q?"/v1/tracks/search?query="+encodeURIComponent(q)+"&app_name=ShadowMusicAi&limit=15":"/v1/tracks/trending?app_name=ShadowMusicAi&limit=15";
-    for(var i=0;i<AUD.length;i++){try{var j=await fj(AUD[i]+tail,6000);var arr=(j&&j.data)||[];if(arr.length)return arr.map(function(x){return mapAud(x,AUD[i])})}catch(e){}}
+    for(var i=0;i<AUD.length;i++){try{var j=await fj(AUD[i]+tail,5500);var arr=(j&&j.data)||[];if(arr.length)return arr.map(function(x){return mapAud(x,AUD[i])})}catch(e){}}
     return [];
   }
+
+  async function cobaltResolve(vid){
+    var vurl="https://www.youtube.com/watch?v="+vid;
+    for(var i=0;i<COBALT.length;i++){
+      try{
+        var r=await fetch(COBALT[i],{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({url:vurl,isAudioOnly:true,aFormat:"mp3",downloadMode:"audio",audioFormat:"mp3"})});
+        if(r.ok){var j=await r.json();var u=j.url||j.audio;if(u)return String(u)}
+      }catch(e){}
+    }
+    return "";
+  }
+
+  async function sPiped(q){
+    if(!q)return [];
+    var out=[],seen={};
+    for(var i=0;i<PIPED.length;i++){
+      var p=PIPED[i];
+      try{
+        var j=await fj(p+"/search?q="+encodeURIComponent(q)+"&filter=music_songs",6000);
+        var items=(j&&j.items)||[];
+        for(var k=0;k<items.length&&out.length<8;k++){
+          var it=items[k],u=String(it.url||"");
+          if(u.indexOf("v=")>-1){
+            var vid=u.split("v=")[1].split("&")[0],dur=Number(it.duration)||0;
+            if(vid&&dur>=20&&dur<=1200&&!seen[vid]){
+              seen[vid]=1;
+              var streamUrl="";
+              try{
+                var sj=await fj(p+"/streams/"+vid,5000);
+                var as=(sj&&sj.audioStreams)||[];
+                for(var a=0;a<as.length;a++){
+                  var mt=String(as[a].mimeType||"").toLowerCase();
+                  if(mt.indexOf("mp4")>-1||mt.indexOf("mpeg")>-1||mt.indexOf("m4a")>-1){streamUrl=String(as[a].url||"");break}
+                }
+                if(!streamUrl&&as.length)streamUrl=String(as[0].url||"");
+              }catch(e){}
+              if(!streamUrl)streamUrl=INV[0]+"/latest_version?id="+vid+"&itag=140&local=true";
+              out.push({id:"yp:"+vid,full:true,src:"YouTube",aid:"",vid:vid,invs:INV,title:String(it.title||"Unknown").slice(0,60),artist:String(it.uploaderName||"Unknown").slice(0,40),dur:dur,cov:"https://i.ytimg.com/vi/"+vid+"/mqdefault.jpg",url:streamUrl});
+            }
+          }
+        }
+        if(out.length>=4)break;
+      }catch(e){}
+    }
+    return out;
+  }
+
+  async function sInvidious(q){
+    if(!q)return [];
+    var out=[],seen={};
+    for(var i=0;i<INV.length;i++){
+      try{
+        var j=await fj(INV[i]+"/api/v1/search?q="+encodeURIComponent(q)+"&type=video",6000);
+        if(Array.isArray(j)){
+          for(var k=0;k<j.length&&out.length<8;k++){
+            var it=j[k],vid=String(it.videoId||""),dur=Number(it.lengthSeconds||0);
+            if(vid&&dur>=20&&dur<=1200&&!seen[vid]){
+              seen[vid]=1;
+              out.push({id:"yt:"+vid,full:true,src:"YouTube",aid:"",vid:vid,invs:[INV[i]].concat(INV.filter(function(x){return x!==INV[i]})),title:String(it.title||"Unknown").slice(0,60),artist:String(it.author||"Unknown").slice(0,40),dur:dur,cov:"https://i.ytimg.com/vi/"+vid+"/mqdefault.jpg",url:INV[i]+"/latest_version?id="+vid+"&itag=140&local=true"});
+            }
+          }
+        }
+        if(out.length>=4)break;
+      }catch(e){}
+    }
+    return out;
+  }
+
+  async function sZaycev(q){
+    if(!q)return [];
+    var out=[],seen={};
+    for(var pi=0;pi<PROX.length;pi++){
+      try{
+        var target="https://zaycev.net/search.html?query_search="+encodeURIComponent(q);
+        var html=await ft(PROX[pi]+encodeURIComponent(target),7000);
+        var re1=/data-url="([^"]+)"/g,m;
+        while((m=re1.exec(html))!==null){
+          var d=m[1],full=d.indexOf("http")===0?d:("https://zaycev.net"+d);
+          if(!seen[full]){seen[full]=1;out.push({id:"z:"+full,full:true,src:"Zaycev",aid:"",vid:"",invs:[],title:q+" (Zaycev)",artist:"Zaycev.net",dur:0,cov:genCov(q),url:full});}
+          if(out.length>=4)break;
+        }
+        if(out.length<4){
+          var re2=/https?:\/\/[^"'\s<>]+\.mp3[^"'\s<>]*/g;
+          while((m=re2.exec(html))!==null){
+            var mp=m[0];
+            if(!seen[mp]){seen[mp]=1;out.push({id:"z:"+mp,full:true,src:"Zaycev",aid:"",vid:"",invs:[],title:q+" (Zaycev MP3)",artist:"Zaycev.net",dur:0,cov:genCov(q),url:mp});}
+            if(out.length>=4)break;
+          }
+        }
+        if(out.length>=2)break;
+      }catch(e){}
+    }
+    return out;
+  }
+
+  async function sHitmos(q){
+    if(!q)return [];
+    var out=[],seen={};
+    for(var pi=0;pi<PROX.length;pi++){
+      try{
+        var target="https://rus.hitmos.fm/search/"+encodeURIComponent(q);
+        var html=await ft(PROX[pi]+encodeURIComponent(target),7000);
+        var re=/data-url="([^"]+)"/g,m;
+        while((m=re.exec(html))!==null){
+          var d=m[1],full=d.indexOf("http")===0?d:("https://rus.hitmos.fm"+d);
+          if(!seen[full]){seen[full]=1;out.push({id:"h:"+full,full:true,src:"Hitmos",aid:"",vid:"",invs:[],title:q+" (Hitmos)",artist:"Hitmos.fm",dur:0,cov:genCov(q),url:full});}
+          if(out.length>=4)break;
+        }
+        if(out.length>=2)break;
+      }catch(e){}
+    }
+    return out;
+  }
+
+  async function sHearthis(q){
+    if(!q)return [];
+    var out=[];
+    try{
+      var j=await fj("https://api.hearthis.at/search/?q="+encodeURIComponent(q)+"&count=6",6000);
+      var arr=Array.isArray(j)?j:(j&&j.data)||[];
+      for(var i=0;i<arr.length;i++){
+        var it=arr[i];
+        if(it.stream_url)out.push({id:"he:"+it.id,full:true,src:"Hearthis",aid:"",vid:"",invs:[],title:String(it.title||"Unknown").slice(0,60),artist:String(it.user&&it.user.username||"Unknown").slice(0,40),dur:Number(it.duration)||0,cov:it.artwork_url||genCov(it.title),url:it.stream_url});
+      }
+    }catch(e){}
+    return out;
+  }
+
   function sItunes(q){
     return new Promise(function(res){
       if(!q)return res([]);
@@ -489,68 +645,6 @@ input[type=range].seek{flex:1;accent-color:var(--cya);height:4px}
       document.body.appendChild(s);
     });
   }
-  async function sInvidious(q){
-    if(!q)return [];
-    var out=[],seen={};
-    for(var i=0;i<INV.length;i++){
-      try{
-        var j=await fj(INV[i]+"/api/v1/search?q="+encodeURIComponent(q)+"&type=video",6500);
-        if(Array.isArray(j)){
-          for(var k=0;k<j.length;k++){
-            var it=j[k],vid=String(it.videoId||""),dur=Number(it.lengthSeconds||0);
-            if(vid&&dur>=20&&dur<=1200&&!seen[vid]){
-              seen[vid]=1;
-              out.push({id:"yt:"+vid,full:true,src:"YouTube",aid:"",vid:vid,invs:[INV[i]],title:String(it.title||"Unknown").slice(0,60),artist:String(it.author||"Unknown").slice(0,40),dur:dur,cov:"https://i.ytimg.com/vi/"+vid+"/mqdefault.jpg",url:INV[i]+"/latest_version?id="+vid+"&itag=140&local=true"});
-            }
-            if(out.length>=8)break;
-          }
-        }
-        if(out.length>=5)break;
-      }catch(e){}
-    }
-    return out;
-  }
-  async function sZaycev(q){
-    if(!q)return [];
-    var out=[],seen={};
-    try{
-      var html=await ft(PROXY+encodeURIComponent("https://zaycev.net/search.html?query_search="+encodeURIComponent(q)),7500);
-      var re=/data-url="([^"]+)"/g,m;
-      while((m=re.exec(html))!==null){
-        var d=m[1],full=d.indexOf("http")===0?d:("https://zaycev.net"+d);
-        if(!seen[full]){seen[full]=1;out.push({id:"z:"+full,full:true,src:"Zaycev",aid:"",vid:"",invs:[],title:"Трек Zaycev",artist:q,dur:0,cov:genCov(q),url:full});}
-        if(out.length>=4)break;
-      }
-    }catch(e){}
-    return out;
-  }
-  async function sHitmos(q){
-    if(!q)return [];
-    var out=[],seen={};
-    try{
-      var html=await ft(PROXY+encodeURIComponent("https://rus.hitmos.fm/search/"+encodeURIComponent(q)),7500);
-      var re=/data-url="([^"]+)"/g,m;
-      while((m=re.exec(html))!==null){
-        var d=m[1],full=d.indexOf("http")===0?d:("https://rus.hitmos.fm"+d);
-        if(!seen[full]){seen[full]=1;out.push({id:"h:"+full,full:true,src:"Hitmos",aid:"",vid:"",invs:[],title:"Трек Hitmos",artist:q,dur:0,cov:genCov(q),url:full});}
-        if(out.length>=4)break;
-      }
-    }catch(e){}
-    return out;
-  }
-  async function sHearthis(q){
-    if(!q)return [];
-    var out=[];
-    try{
-      var j=await fj("https://api.hearthis.at/search/?q="+encodeURIComponent(q)+"&count=5",6500);
-      var arr=Array.isArray(j)?j:(j&&j.data)||[];
-      for(var i=0;i<arr.length;i++){
-        var it=arr[i];
-        if(it.stream_url)out.push({id:"he:"+it.id,full:true,src:"Hearthis",aid:"",vid:"",invs:[],title:String(it.title||"Unknown").slice(0,60),artist:String(it.user&&it.user.username||"Unknown").slice(0,40),dur:Number(it.duration)||0,cov:it.artwork_url||genCov(it.title),url:it.stream_url});
-      }
-    }catch(e){}
-    return out;
-  }
 
   function nkey(s){return String(s||"").toLowerCase().replace(/[^a-zа-я0-9]/gi,"").slice(0,34)}
   function dedupe(a){var s={},o=[];for(var i=0;i<a.length;i++){var k=nkey(a[i].title)+"|"+nkey(a[i].artist);if(!s[k]){s[k]=1;o.push(a[i])}}return o}
@@ -558,14 +652,10 @@ input[type=range].seek{flex:1;accent-color:var(--cya);height:4px}
   function isFav(t){return t&&favs.some(function(x){return x.id===t.id})}
   function toggleFav(t){
     var i=-1;for(var k=0;k<favs.length;k++)if(favs[k].id===t.id)i=k;
-    if(i>=0){favs.splice(i,1);toast("Убрано из избранного")}
-    else{favs.unshift(t);toast("Добавлено в избранное")}
+    if(i>=0){favs.splice(i,1);toast("Убрано из избранного")}else{favs.unshift(t);toast("Добавлено в избранное")}
     lsSet(dk("fav"),favs);hap();
   }
-  function addPl(t){
-    if(!playlist.some(function(x){return x.id===t.id})){playlist.unshift(t);if(t.cov&&plCover===DEF_PL)plCover=t.cov;savePl();toast("Добавлено в плейлист")}
-    else toast("Уже в плейлисте");
-  }
+  function addPl(t){if(!playlist.some(function(x){return x.id===t.id})){playlist.unshift(t);if(t.cov&&plCover===DEF_PL)plCover=t.cov;savePl();toast("Добавлено в плейлист")}else toast("Уже в плейлисте")}
   function remPl(t){playlist=playlist.filter(function(x){return x.id!==t.id});savePl();toast("Удалено из плейлиста")}
   function addHist(t){hist=hist.filter(function(x){return x.id!==t.id});hist.unshift(t);if(hist.length>50)hist=hist.slice(0,50);lsSet(dk("hist"),hist)}
 
@@ -603,7 +693,7 @@ input[type=range].seek{flex:1;accent-color:var(--cya);height:4px}
     for(var i=0;i<list.length;i++){
       var t=list[i],pl=t.id===cid;
       var cls=t.src==="YouTube"?"ty":(t.full?"tf":"tp");
-      var lbl=t.full?(t.src||"Full"):(t.src+" 30с");
+      var lbl=t.full?((t.src||"Full")+" · ПОЛНЫЙ"):(t.src+" · 30С");
       h+='<div class="track '+(pl?"on":"")+'" data-play="'+i+'" data-lk="'+lk+'">'+
         '<img class="cov" src="'+esc(t.cov||genCov(t.title))+'">'+
         '<div class="meta"><div class="ttl">'+esc(t.title)+'</div><div class="art">'+esc(t.artist)+' · '+fmt(t.dur)+'</div><span class="tag '+cls+'">'+esc(lbl)+'</span></div>'+
@@ -644,6 +734,7 @@ input[type=range].seek{flex:1;accent-color:var(--cya);height:4px}
 
   function rSearch(){
     return '<div class="sbox"><input id="qInp" type="search" placeholder="Песня, исполнитель..." value="'+esc(initQ)+'"><button id="qBtn">Найти</button></div>'+
+      '<div class="limbar"><span id="limTxt">'+limText()+'</span><button class="limbtn" id="btnGen">💎 +1 доп. поиск</button></div>'+
       '<div class="chips"><button class="chip" data-q="Пьяный">Пьяный</button><button class="chip" data-q="Дофамин">Дофамин</button><button class="chip" data-q="FORTUNA 812">FORTUNA 812</button><button class="chip" data-q="BTS">BTS</button></div>'+
       '<div class="sec">Результаты <span>'+allTracks.length+'</span></div>'+rTracks(allTracks,"all");
   }
@@ -663,20 +754,12 @@ input[type=range].seek{flex:1;accent-color:var(--cya);height:4px}
   }
 
   function bindList(){
-    c=$("content");
+    var c=$("content");
     c.querySelectorAll("[data-play]").forEach(function(el){
-      el.onclick=function(e){
-        if(e.target.closest("[data-menu]"))return;
-        var i=+el.dataset.play,l=getL(el.dataset.lk);
-        if(l[i])playTrack(l[i],l);
-      };
+      el.onclick=function(e){if(e.target.closest("[data-menu]"))return;var i=+el.dataset.play,l=getL(el.dataset.lk);if(l[i])playTrack(l[i],l)};
     });
     c.querySelectorAll("[data-menu]").forEach(function(el){
-      el.onclick=function(e){
-        e.stopPropagation();
-        var i=+el.dataset.menu,l=getL(el.dataset.lk);
-        if(l[i])openSheet(l[i]);
-      };
+      el.onclick=function(e){e.stopPropagation();var i=+el.dataset.menu,l=getL(el.dataset.lk);if(l[i])openSheet(l[i])};
     });
   }
 
@@ -691,7 +774,7 @@ input[type=range].seek{flex:1;accent-color:var(--cya);height:4px}
       el.onclick=function(){var v=el.dataset.qv;if(v==="playlist")setView("mymusic");else if(v==="mytracks")setView("new");else if(v==="recent")setView("hist");else setView("fav")};
     });
     $("content").querySelectorAll("[data-mix]").forEach(function(el){
-      el.onclick=function(){var q=el.dataset.mix;setView("search");doSearch(q,true)};
+      el.onclick=function(){var q=el.dataset.mix;if(!consumeSearch())return;setView("search");doSearch(q,true)};
     });
   }
   function bindMy(){
@@ -702,9 +785,12 @@ input[type=range].seek{flex:1;accent-color:var(--cya);height:4px}
     $("plMix").onclick=function(){if(!playlist.length)return toast("Добавь треки");queue=playlist.slice().sort(function(){return Math.random()-0.5});curIdx=0;shuffle=true;playTrack(queue[0],queue)};
   }
   function bindSearch(){
-    $("qBtn").onclick=function(){doSearch($("qInp").value,false)};
-    $("qInp").onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();doSearch($("qInp").value,false)}};
-    $("content").querySelectorAll(".chip").forEach(function(ch){ch.onclick=function(){$("qInp").value=ch.dataset.q;doSearch(ch.dataset.q,true)}});
+    $("qBtn").onclick=function(){if(!consumeSearch())return;doSearch($("qInp").value,false)};
+    $("qInp").onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();if(!consumeSearch())return;doSearch($("qInp").value,false)}};
+    var bg=$("btnGen");if(bg)bg.onclick=function(){sendBot({type:"buy_gen"})};
+    $("content").querySelectorAll(".chip").forEach(function(ch){
+      ch.onclick=function(){$("qInp").value=ch.dataset.q;if(!consumeSearch())return;doSearch(ch.dataset.q,true)};
+    });
   }
 
   function setView(v){
@@ -718,22 +804,35 @@ input[type=range].seek{flex:1;accent-color:var(--cya);height:4px}
 
   async function doSearch(q,fresh){
     q=String(q||"").trim();
-    toast(q?"Ищу: "+q:"Загрузка...");
-    var aud=[],zay=[],hit=[],yt=[],itn=[],dz=[],he=[];
+    toast(q?"Ищу полные треки: "+q:"Загрузка...");
+    var aud=[],zay=[],hit=[],yt=[],yp=[],itn=[],dz=[],he=[];
     if(!q){
       aud=await sAudius("");
+      yp=await sPiped("новинки музыка 2026");
       yt=await sInvidious("новинки музыка 2026");
     }else{
-      var res=await Promise.allSettled([sAudius(q),sZaycev(q),sHitmos(q),sInvidious(q),sItunes(q),sDeezer(q),sHearthis(q)]);
+      var res=await Promise.allSettled([sAudius(q),sZaycev(q),sHitmos(q),sPiped(q),sInvidious(q),sHearthis(q),sItunes(q),sDeezer(q)]);
       aud=res[0].status==="fulfilled"?res[0].value:[];
       zay=res[1].status==="fulfilled"?res[1].value:[];
       hit=res[2].status==="fulfilled"?res[2].value:[];
-      yt=res[3].status==="fulfilled"?res[3].value:[];
-      itn=res[4].status==="fulfilled"?res[4].value:[];
-      dz=res[5].status==="fulfilled"?res[5].value:[];
-      he=res[6].status==="fulfilled"?res[6].value:[];
+      yp=res[3].status==="fulfilled"?res[3].value:[];
+      yt=res[4].status==="fulfilled"?res[4].value:[];
+      he=res[5].status==="fulfilled"?res[5].value:[];
+      itn=res[6].status==="fulfilled"?res[6].value:[];
+      dz=res[7].status==="fulfilled"?res[7].value:[];
+      if(!yp.length&&!yt.length&&q){
+        var ytAll=dedupe([].concat(yp,yt));
+        if(ytAll.length<2){
+          for(var ci=0;ci<3&&ci<ytAll.length;ci++){
+            if(ytAll[ci].vid){
+              var cu=await cobaltResolve(ytAll[ci].vid);
+              if(cu)ytAll[ci].url=cu;
+            }
+          }
+        }
+      }
     }
-    var fulls=dedupe([].concat(aud,zay,hit,he,yt));
+    var fulls=dedupe([].concat(aud,zay,hit,he,yp,yt));
     if(fresh&&fulls.length>1)fulls.sort(function(){return Math.random()-0.5});
     var prevs=dedupe([].concat(itn,dz));
     allTracks=fulls.concat(fulls.length<3?prevs.slice(0,6):[]).slice(0,35);
@@ -742,20 +841,10 @@ input[type=range].seek{flex:1;accent-color:var(--cya);height:4px}
   async function loadNew(){allTracks=[];await doSearch(["новинки 2026","топ музыка","популярное 2025"][Math.floor(Math.random()*3)],true)}
 
   var edTarget="pl";
-  function openEdit(t){
-    edTarget=t;$("edTitle").textContent=t==="mix"?"Название Тень Микс":"Название плейлиста";
-    $("edInp").value=t==="mix"?mixTitle:plTitle;$("editModal").classList.add("show");
-  }
+  function openEdit(t){edTarget=t;$("edTitle").textContent=t==="mix"?"Название Тень Микс":"Название плейлиста";$("edInp").value=t==="mix"?mixTitle:plTitle;$("editModal").classList.add("show")}
   $("edClose").onclick=function(){$("editModal").classList.remove("show")};
-  $("edSave").onclick=function(){
-    var v=$("edInp").value.trim();
-    if(v){if(edTarget==="mix"){mixTitle=v;saveMix()}else{plTitle=v;savePl()}render()}
-    $("editModal").classList.remove("show");
-  };
-  $("edReset").onclick=function(){
-    if(edTarget==="mix"){mixCover="";saveMix()}else{plCover=DEF_PL;savePl()}
-    $("editModal").classList.remove("show");render();toast("Фото сброшено");
-  };
+  $("edSave").onclick=function(){var v=$("edInp").value.trim();if(v){if(edTarget==="mix"){mixTitle=v;saveMix()}else{plTitle=v;savePl()}render()}$("editModal").classList.remove("show")};
+  $("edReset").onclick=function(){if(edTarget==="mix"){mixCover="";saveMix()}else{plCover=DEF_PL;savePl()}$("editModal").classList.remove("show");render();toast("Фото сброшено")};
 
   function openSheet(t){
     sheetTrack=t;$("shTtl").textContent=t.title+" — "+t.artist;
@@ -810,14 +899,10 @@ input[type=range].seek{flex:1;accent-color:var(--cya);height:4px}
     if(queue.length>1)setTimeout(function(){next(true)},450);
   };
 
-  // БЕСПЛАТНЫЙ ФОНОВЫЙ РЕЖИМ ВСЕГДА ВКЛЮЧЁН
   function updMedia(){
     try{
       if(!("mediaSession" in navigator)||!cur)return;
-      navigator.mediaSession.metadata=new MediaMetadata({
-        title:cur.title,artist:cur.artist,album:"Тень Музыка",
-        artwork:cur.cov?[{src:cur.cov,sizes:"512x512",type:"image/jpeg"}]:[]
-      });
+      navigator.mediaSession.metadata=new MediaMetadata({title:cur.title,artist:cur.artist,album:"Тень Музыка",artwork:cur.cov?[{src:cur.cov,sizes:"512x512",type:"image/jpeg"}]:[]});
       navigator.mediaSession.setActionHandler("play",function(){au.play()});
       navigator.mediaSession.setActionHandler("pause",function(){au.pause()});
       navigator.mediaSession.setActionHandler("previoustrack",function(){prev()});
