@@ -304,9 +304,10 @@ input[type=range].seek{flex:1;accent-color:var(--cya);height:4px}
   var used=parseInt(qp.get("used")||"0",10)||0;
   var extra=parseInt(qp.get("extra")||"0",10)||0;
 
+  // === ИСТОЧНИКИ ===
   var AUD=["https://discoveryprovider.audius.co","https://discoveryprovider2.audius.co","https://discoveryprovider3.audius.co"];
-  var INV=["https://inv.nadeko.net","https://invidious.nerdvpn.de","https://yewtu.be","https://iv.melmac.space","https://invidious.f5.si"];
-  var PIPED=["https://pipedapi.kavin.rocks","https://pipedapi.adminforge.de","https://api.piped.private.coffee","https://pipedapi.reallyaweso.me","https://pipedapi.drgns.space"];
+  var INV=["https://invidious.f5.si","https://inv.nadeko.net","https://invidious.nerdvpn.de","https://yewtu.be"];
+  var PIPED=["https://pipedapi.kavin.rocks","https://pipedapi.adminforge.de","https://api.piped.private.coffee","https://pipedapi.reallyaweso.me","https://pipedapi.drgns.space","https://pipedapi.leptons.xyz"];
   var PROX=["https://api.allorigins.win/raw?url=","https://api.codetabs.com/v1/proxy?quest=","https://corsproxy.io/?"];
   var COBALT=["https://api.cobalt.tools/","https://cobalt-api.kwiatekmiki.com/","https://co.eepy.today/"];
 
@@ -469,36 +470,45 @@ input[type=range].seek{flex:1;accent-color:var(--cya);height:4px}
   async function fj(u,ms){var c=new AbortController(),t=setTimeout(function(){c.abort()},ms||7500);try{var r=await fetch(u,{signal:c.signal});clearTimeout(t);if(!r.ok)throw 0;return await r.json()}catch(e){clearTimeout(t);throw e}}
   async function ft(u,ms){var c=new AbortController(),t=setTimeout(function(){c.abort()},ms||7500);try{var r=await fetch(u,{signal:c.signal});clearTimeout(t);if(!r.ok)throw 0;return await r.text()}catch(e){clearTimeout(t);throw e}}
 
-  // === ЛИМИТЫ И ДОП. ПОИСКИ ===
-  function limText(){
-    var rem=unlim?"∞":Math.max(0,10-used);
-    return "Осталось: <b>"+rem+"</b> · Доп: <b>"+extra+"</b>";
-  }
-  function updLimUI(){
-    var el=$("limTxt");
-    if(el)el.innerHTML=limText();
-  }
+  function limText(){var rem=unlim?"∞":Math.max(0,10-used);return "Осталось: <b>"+rem+"</b> · Доп: <b>"+extra+"</b>"}
+  function updLimUI(){var el=$("limTxt");if(el)el.innerHTML=limText()}
   function consumeSearch(){
     if(unlim)return true;
     if(used<10){used++;sendBot({type:"use_search",used:used,extra:extra});updLimUI();return true}
     if(extra>0){extra--;sendBot({type:"use_search",used:used,extra:extra});updLimUI();return true}
-    $("limitModal").classList.add("show");
-    return false;
+    $("limitModal").classList.add("show");return false;
   }
   $("limClose").onclick=function(){$("limitModal").classList.remove("show")};
   $("limLater").onclick=function(){$("limitModal").classList.remove("show")};
   $("limGen").onclick=function(){$("limitModal").classList.remove("show");sendBot({type:"buy_gen"})};
   $("limSub").onclick=function(){$("limitModal").classList.remove("show");sendBot({type:"buy_sub"})};
 
-  // === ИСТОЧНИКИ ПОЛНЫХ ТРЕКОВ ===
+  // === ПОИСК И РЕЗОЛВ АУДИО ===
   function mapAud(t,node){var a=t.artwork||{};return{id:"a:"+t.id,full:true,src:"Audius",aid:t.id,vid:"",invs:[],title:t.title||"Unknown",artist:(t.user&&(t.user.name||t.user.handle))||"Unknown",dur:Number(t.duration)||0,cov:a["480x480"]||a["150x150"]||genCov(t.title),url:node+"/v1/tracks/"+t.id+"/stream?app_name=ShadowMusicAi"}}
+
   async function sAudius(q){
     var tail=q?"/v1/tracks/search?query="+encodeURIComponent(q)+"&app_name=ShadowMusicAi&limit=15":"/v1/tracks/trending?app_name=ShadowMusicAi&limit=15";
     for(var i=0;i<AUD.length;i++){try{var j=await fj(AUD[i]+tail,5500);var arr=(j&&j.data)||[];if(arr.length)return arr.map(function(x){return mapAud(x,AUD[i])})}catch(e){}}
     return [];
   }
 
-  async function cobaltResolve(vid){
+  async function resolvePipedAudio(vid){
+    for(var i=0;i<PIPED.length;i++){
+      var p=PIPED[i];
+      try{
+        var sj=await fj(p+"/streams/"+vid,5000);
+        var as=(sj&&sj.audioStreams)||[];
+        for(var a=0;a<as.length;a++){
+          var mt=String(as[a].mimeType||"").toLowerCase();
+          if(mt.indexOf("mp4")>-1||mt.indexOf("mpeg")>-1||mt.indexOf("m4a")>-1)return String(as[a].url||"");
+        }
+        if(as.length)return String(as[0].url||"");
+      }catch(e){}
+    }
+    return "";
+  }
+
+  async function resolveCobalt(vid){
     var vurl="https://www.youtube.com/watch?v="+vid;
     for(var i=0;i<COBALT.length;i++){
       try{
@@ -515,7 +525,7 @@ input[type=range].seek{flex:1;accent-color:var(--cya);height:4px}
     for(var i=0;i<PIPED.length;i++){
       var p=PIPED[i];
       try{
-        var j=await fj(p+"/search?q="+encodeURIComponent(q)+"&filter=music_songs",6000);
+        var j=await fj(p+"/search?q="+encodeURIComponent(q)+"&filter=music_songs",5500);
         var items=(j&&j.items)||[];
         for(var k=0;k<items.length&&out.length<8;k++){
           var it=items[k],u=String(it.url||"");
@@ -523,18 +533,7 @@ input[type=range].seek{flex:1;accent-color:var(--cya);height:4px}
             var vid=u.split("v=")[1].split("&")[0],dur=Number(it.duration)||0;
             if(vid&&dur>=20&&dur<=1200&&!seen[vid]){
               seen[vid]=1;
-              var streamUrl="";
-              try{
-                var sj=await fj(p+"/streams/"+vid,5000);
-                var as=(sj&&sj.audioStreams)||[];
-                for(var a=0;a<as.length;a++){
-                  var mt=String(as[a].mimeType||"").toLowerCase();
-                  if(mt.indexOf("mp4")>-1||mt.indexOf("mpeg")>-1||mt.indexOf("m4a")>-1){streamUrl=String(as[a].url||"");break}
-                }
-                if(!streamUrl&&as.length)streamUrl=String(as[0].url||"");
-              }catch(e){}
-              if(!streamUrl)streamUrl=INV[0]+"/latest_version?id="+vid+"&itag=140&local=true";
-              out.push({id:"yp:"+vid,full:true,src:"YouTube",aid:"",vid:vid,invs:INV,title:String(it.title||"Unknown").slice(0,60),artist:String(it.uploaderName||"Unknown").slice(0,40),dur:dur,cov:"https://i.ytimg.com/vi/"+vid+"/mqdefault.jpg",url:streamUrl});
+              out.push({id:"yp:"+vid,full:true,src:"YouTube",aid:"",vid:vid,invs:PIPED,title:String(it.title||"Unknown").slice(0,60),artist:String(it.uploaderName||"Unknown").slice(0,40),dur:dur,cov:"https://i.ytimg.com/vi/"+vid+"/mqdefault.jpg",url:""});
             }
           }
         }
@@ -549,13 +548,13 @@ input[type=range].seek{flex:1;accent-color:var(--cya);height:4px}
     var out=[],seen={};
     for(var i=0;i<INV.length;i++){
       try{
-        var j=await fj(INV[i]+"/api/v1/search?q="+encodeURIComponent(q)+"&type=video",6000);
+        var j=await fj(INV[i]+"/api/v1/search?q="+encodeURIComponent(q)+"&type=video",5500);
         if(Array.isArray(j)){
           for(var k=0;k<j.length&&out.length<8;k++){
             var it=j[k],vid=String(it.videoId||""),dur=Number(it.lengthSeconds||0);
             if(vid&&dur>=20&&dur<=1200&&!seen[vid]){
               seen[vid]=1;
-              out.push({id:"yt:"+vid,full:true,src:"YouTube",aid:"",vid:vid,invs:[INV[i]].concat(INV.filter(function(x){return x!==INV[i]})),title:String(it.title||"Unknown").slice(0,60),artist:String(it.author||"Unknown").slice(0,40),dur:dur,cov:"https://i.ytimg.com/vi/"+vid+"/mqdefault.jpg",url:INV[i]+"/latest_version?id="+vid+"&itag=140&local=true"});
+              out.push({id:"yt:"+vid,full:true,src:"YouTube",aid:"",vid:vid,invs:[INV[i]].concat(INV.filter(function(x){return x!==INV[i]})),title:String(it.title||"Unknown").slice(0,60),artist:String(it.author||"Unknown").slice(0,40),dur:dur,cov:"https://i.ytimg.com/vi/"+vid+"/mqdefault.jpg",url:""});
             }
           }
         }
@@ -571,20 +570,20 @@ input[type=range].seek{flex:1;accent-color:var(--cya);height:4px}
     for(var pi=0;pi<PROX.length;pi++){
       try{
         var target="https://zaycev.net/search.html?query_search="+encodeURIComponent(q);
-        var html=await ft(PROX[pi]+encodeURIComponent(target),7000);
-        var re1=/data-url="([^"]+)"/g,m;
-        while((m=re1.exec(html))!==null){
-          var d=m[1],full=d.indexOf("http")===0?d:("https://zaycev.net"+d);
-          if(!seen[full]){seen[full]=1;out.push({id:"z:"+full,full:true,src:"Zaycev",aid:"",vid:"",invs:[],title:q+" (Zaycev)",artist:"Zaycev.net",dur:0,cov:genCov(q),url:full});}
-          if(out.length>=4)break;
-        }
-        if(out.length<4){
-          var re2=/https?:\/\/[^"'\s<>]+\.mp3[^"'\s<>]*/g;
-          while((m=re2.exec(html))!==null){
-            var mp=m[0];
-            if(!seen[mp]){seen[mp]=1;out.push({id:"z:"+mp,full:true,src:"Zaycev",aid:"",vid:"",invs:[],title:q+" (Zaycev MP3)",artist:"Zaycev.net",dur:0,cov:genCov(q),url:mp});}
-            if(out.length>=4)break;
+        var html=await ft(PROX[pi]+encodeURIComponent(target),6500);
+        var re=/data-url="([^"]+)"/g,m;
+        while((m=re.exec(html))!==null){
+          var d=m[1];
+          if(d.indexOf("http")===0){
+            try{
+              var j=await fj(PROX[pi]+encodeURIComponent(d),5000);
+              var mp3=(j&&j.url)||"";
+              if(mp3){
+                if(!seen[mp3]){seen[mp3]=1;out.push({id:"z:"+mp3,full:true,src:"Zaycev",aid:"",vid:"",invs:[],title:q+" (Zaycev)",artist:"Zaycev.net",dur:0,cov:genCov(q),url:mp3});}
+              }
+            }catch(e){}
           }
+          if(out.length>=4)break;
         }
         if(out.length>=2)break;
       }catch(e){}
@@ -598,7 +597,7 @@ input[type=range].seek{flex:1;accent-color:var(--cya);height:4px}
     for(var pi=0;pi<PROX.length;pi++){
       try{
         var target="https://rus.hitmos.fm/search/"+encodeURIComponent(q);
-        var html=await ft(PROX[pi]+encodeURIComponent(target),7000);
+        var html=await ft(PROX[pi]+encodeURIComponent(target),6500);
         var re=/data-url="([^"]+)"/g,m;
         while((m=re.exec(html))!==null){
           var d=m[1],full=d.indexOf("http")===0?d:("https://rus.hitmos.fm"+d);
@@ -659,8 +658,16 @@ input[type=range].seek{flex:1;accent-color:var(--cya);height:4px}
   function remPl(t){playlist=playlist.filter(function(x){return x.id!==t.id});savePl();toast("Удалено из плейлиста")}
   function addHist(t){hist=hist.filter(function(x){return x.id!==t.id});hist.unshift(t);if(hist.length>50)hist=hist.slice(0,50);lsSet(dk("hist"),hist)}
 
-  function playTrack(t,list){
-    if(!t||!t.url)return toast("Нет ссылки на поток");
+  async function playTrack(t,list){
+    if(!t||!t.url){
+      if(t&&t.vid){
+        toast("Получаю аудио...");
+        var u=await resolvePipedAudio(t.vid);
+        if(!u)u=await resolveCobalt(t.vid);
+        if(u)t.url=u;
+      }
+      if(!t||!t.url)return toast("Нет ссылки на поток");
+    }
     if(list&&list.length){queue=list.slice();curIdx=queue.findIndex(function(x){return x.id===t.id})}
     else if(!queue.some(function(x){return x.id===t.id})){queue=[t];curIdx=0}
     cur=t;au.src=t.url;au.load();au.play().catch(function(){});
@@ -764,7 +771,7 @@ input[type=range].seek{flex:1;accent-color:var(--cya);height:4px}
   }
 
   function bindHome(){
-    $("hPlay").onclick=function(){hap();var l=allTracks.slice(0,20);if(l.length){shuffle=true;curIdx=Math.floor(Math.random()*l.length);playTrack(l[curIdx],l)}};
+     $("hPlay").onclick=function(){hap();var l=allTracks.slice(0,20);if(l.length){shuffle=true;curIdx=Math.floor(Math.random()*l.length);playTrack(l[curIdx],l)}};
     $("hMix").onclick=function(){hap();loadNew()};
     $("hPl").onclick=function(){setView("mymusic")};
     $("mixCam").onclick=function(){pickCov("mix")};
@@ -820,17 +827,6 @@ input[type=range].seek{flex:1;accent-color:var(--cya);height:4px}
       he=res[5].status==="fulfilled"?res[5].value:[];
       itn=res[6].status==="fulfilled"?res[6].value:[];
       dz=res[7].status==="fulfilled"?res[7].value:[];
-      if(!yp.length&&!yt.length&&q){
-        var ytAll=dedupe([].concat(yp,yt));
-        if(ytAll.length<2){
-          for(var ci=0;ci<3&&ci<ytAll.length;ci++){
-            if(ytAll[ci].vid){
-              var cu=await cobaltResolve(ytAll[ci].vid);
-              if(cu)ytAll[ci].url=cu;
-            }
-          }
-        }
-      }
     }
     var fulls=dedupe([].concat(aud,zay,hit,he,yp,yt));
     if(fresh&&fulls.length>1)fulls.sort(function(){return Math.random()-0.5});
@@ -890,10 +886,12 @@ input[type=range].seek{flex:1;accent-color:var(--cya);height:4px}
   au.onended=function(){next(true)};
   au.onerror=function(){
     if(!cur)return;
-    if(cur.src==="YouTube"&&cur.vid&&cur.invs&&cur.invs.length>1){
-      cur.invs=cur.invs.slice(1);
-      cur.url=cur.invs[0]+"/latest_version?id="+cur.vid+"&itag=140&local=true";
-      au.src=cur.url;au.play().catch(function(){});toast("Переключаю сервер YouTube...");return;
+    if(cur.vid){
+      resolvePipedAudio(cur.vid).then(function(u){
+        if(u){cur.url=u;au.src=u;au.play().catch(function(){})}
+        else toast("Ошибка потока. Следующий...");
+      });
+      return;
     }
     toast("Ошибка потока. Следующий...");
     if(queue.length>1)setTimeout(function(){next(true)},450);
